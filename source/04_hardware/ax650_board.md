@@ -42,16 +42,16 @@ AX650N DEMO板集成了AX650N基本所有的功能模块，扩展板提供了sen
 
 | 板卡批次 | DDR 配置 | 固件选择 |
 | --- | --- | --- |
-| 旧版 | 双 Rank | 沿用原双 Rank 固件。 |
-| 新版（标签为 `CXDB5CBAM-MA-B`） | 单 Rank | 使用已适配 `CXDB5CBAM-MA-B` 的固件。 |
+| 旧版 | 双 Rank | 沿用原[双 Rank 固件](https://modelscope.cn/models/AXERA-TECH/AX650-Community-Hub/tree/master/sdk/edge-computing-AX650_SDK_V3.10.2/02.%20SDK/AX650_SDK_V3.10.2)。 |
+| 新版（标签为 `CXDB5CBAM-MA-B`） | 单 Rank | 在 [AX650 SDK V3.16.0 8G 固件目录](https://huggingface.co/AXERA-TECH/AX650-Community-Hub/tree/main/sdk/edge-computing-AX650_SDK_V3.16.0/02.SDK/AX650_SDK_V3.16.0_8G)中选择文件名以 `single_rank.axp` 结尾的镜像。 |
 
 下图红框标出新版板卡上的 DDR 型号标签，位于散热器下方、两个网口的左上方。
 
 ![AX650 单 Rank DEMO 板 DDR 型号标签位置示意图（CXDB5CBAM-MA-B）](../_static/04_hardware/stereo_32_single_rank.jpg)
 
-**使用预编译固件**：请核对固件发布说明中的适用 DDR 型号；如未注明，请在烧录前向固件提供方确认。
+如果目录中没有以 `single_rank.axp` 结尾的镜像，可向固件提供方获取。使用已适配的预编译镜像可直接烧录，无需修改 U-Boot。
 
-**自行编译新版板卡固件**：如果 SDK 仍使用旧版双 Rank 配置，请在 SDK 的 `boot/uboot/` 目录应用以下补丁。第一处将默认 Rank 数改为 `1`（原补丁保留了旧注释 `//default dual rank`）；第二处修改 `ddr_init_ctr_reg()` 中 `if (curr_rank_num == 1)` 分支的地址映射。
+**手动适配 U-Boot（可选）**：如需基于旧版双 Rank 配置自行构建单 Rank 固件，可参考以下修改方法，在 SDK 的 `boot/uboot/` 目录应用补丁。第一处将默认 Rank 数改为 `1`（原补丁保留了旧注释 `//default dual rank`）；第二处修改 `ddr_init_ctr_reg()` 中 `if (curr_rank_num == 1)` 分支的地址映射。
 
 ```diff
 diff --git a/u-boot-2020.04/drivers/ddr/axera/ddrc_init.h b/u-boot-2020.04/drivers/ddr/axera/ddrc_init.h
@@ -75,7 +75,7 @@ diff --git a/u-boot-2020.04/drivers/ddr/axera/ddrc_init.h b/u-boot-2020.04/drive
 
 1. **安装 USB 驱动**：按照本页[驱动安装](#驱动安装)章节完成驱动安装，并确认 Windows 设备管理器能够识别开发板。
 2. **获取 AXDL 工具**：AXDL安装包路径位于SDK发布包 `tools/pc_tools/AXDL_V1.25.22.1.7z`。
-3. **获取 AXP 固件**：下载与目标开发板匹配的 [AXP 固件](https://modelscope.cn/models/AXERA-TECH/AX650-Community-Hub/tree/master/sdk/edge-computing-AX650_SDK_V3.10.2/02.%20SDK/AX650_SDK_V3.10.2)。
+3. **获取 AXP 固件**：按上文[确认 DDR 型号与固件版本](#确认-ddr-型号与固件版本)中的对照表选择与板卡匹配的镜像。
 4. **查阅官方说明**：AXDL 的完整配置方法参阅[《AXDL 工具使用指南》](https://modelscope.cn/models/AXERA-TECH/AX650-Community-Hub/resolve/master/sdk/edge-computing-AX650_SDK_V3.10.2/01.%20Software%20Doc/pc/00%20-%20AXDL%20%E5%B7%A5%E5%85%B7%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.pdf)，SDK 安装、编译和文件系统操作参阅[《AX SDK 使用说明》](https://modelscope.cn/models/AXERA-TECH/AX650-Community-Hub/resolve/master/sdk/edge-computing-AX650_SDK_V3.10.2/01.%20Software%20Doc/board/00%20-%20AX%20SDK%20%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.pdf)。
 
 ```{warning}
