@@ -36,6 +36,41 @@ AX650N DEMO板集成了AX650N基本所有的功能模块，扩展板提供了sen
 
 本节使用 Windows 版 AXDL 工具为 AX650N（AX8850N/AX8850）DEMO Board 烧录 `.axp` 固件，也支持只更新 Kernel 等指定分区。
 
+### 确认 DDR 型号与固件版本
+
+新版 DEMO 板贴有 DDR 型号标签。烧录前请按板卡批次选择固件：
+
+| 板卡批次 | DDR 配置 | 固件选择 |
+| --- | --- | --- |
+| 旧版 | 双 Rank | 沿用原双 Rank 固件。 |
+| 新版（标签为 `CXDB5CBAM-MA-B`） | 单 Rank | 使用已适配 `CXDB5CBAM-MA-B` 的固件。 |
+
+下图红框标出新版板卡上的 DDR 型号标签，位于散热器下方、两个网口的左上方。
+
+![AX650 单 Rank DEMO 板 DDR 型号标签位置示意图（CXDB5CBAM-MA-B）](../_static/04_hardware/stereo_32_single_rank.jpg)
+
+**使用预编译固件**：请核对固件发布说明中的适用 DDR 型号；如未注明，请在烧录前向固件提供方确认。
+
+**自行编译新版板卡固件**：如果 SDK 仍使用旧版双 Rank 配置，请在 SDK 的 `boot/uboot/` 目录应用以下补丁。第一处将默认 Rank 数改为 `1`（原补丁保留了旧注释 `//default dual rank`）；第二处修改 `ddr_init_ctr_reg()` 中 `if (curr_rank_num == 1)` 分支的地址映射。
+
+```diff
+diff --git a/u-boot-2020.04/drivers/ddr/axera/ddrc_init.h b/u-boot-2020.04/drivers/ddr/axera/ddrc_init.h
+--- a/u-boot-2020.04/drivers/ddr/axera/ddrc_init.h
++++ b/u-boot-2020.04/drivers/ddr/axera/ddrc_init.h
+@@ -8,3 +8,3 @@
+ static int dp_slp_en __attribute__((section(".data"))) = 0;
+-static int curr_rank_num __attribute__((section(".data"))) = 2;	//default dual rank
++static int curr_rank_num __attribute__((section(".data"))) = 1;	//default dual rank
+ static int use_lpddr4 __attribute__((section(".data"))) = 0;	//default lpddr4x
+@@ -141,3 +141,3 @@
+ 		core_write_word(base_addr + DDRC_ADDRMAP6, 0x08080808);
+-		core_write_word(base_addr + DDRC_ADDRMAP7, 0x00000f0f);
++		core_write_word(base_addr + DDRC_ADDRMAP7, 0x00000f08);
+ 	}
+```
+
+重新编译 U-Boot，将更新后的引导镜像打包到新版板卡的 `.axp` 固件中。仅烧录 `KERNEL` 分区不会更新 DDR 初始化代码。为旧版板卡构建固件时，请保留原双 Rank 配置。
+
 ### 前置物料
 
 1. **安装 USB 驱动**：按照本页[驱动安装](#驱动安装)章节完成驱动安装，并确认 Windows 设备管理器能够识别开发板。
