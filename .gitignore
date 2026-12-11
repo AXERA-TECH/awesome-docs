@@ -8,3 +8,6 @@ pre_process.log
 
 
 *.mo
+.omc/
+.venv/
+CLAUDE.md
